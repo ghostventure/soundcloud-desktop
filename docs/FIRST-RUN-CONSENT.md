@@ -1,8 +1,8 @@
 # SoundHub Installation Manager: first-run consent
 
-Before setup copies program files, SoundHub Installation Manager presents the privacy, data, service, copyright, and component summary on its confirmation page. It links to SoundCloud's official [Terms of Use](https://soundcloud.com/terms-of-use) and [API Terms](https://developers.soundcloud.com/docs/api/terms-of-use). The full privacy and third-party notice is included with the installed app and can be opened later from Settings. The **Install** button stays disabled until the user checks the confirmation box. The user can then install or cancel setup. If the user cancels, setup does not copy or install the application files.
+Before setup copies program files, SoundHub Installation Manager presents the privacy, data, service, copyright, and component summary on its confirmation page. It links to SoundCloud's official [Terms of Use](https://soundcloud.com/terms-of-use), [API Terms](https://developers.soundcloud.com/docs/api/terms-of-use), and the SoundHub [Firebase Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full privacy and third-party notice is included with the installed app and can be opened later from Settings. The **Install** button stays disabled until the user checks the confirmation box. The user can then install or cancel setup. If the user cancels, setup does not copy or install the application files.
 
-The acknowledgment checkbox is positioned near the top of the page with a full-width click area, clear of the wizard footer. This keeps it reachable with a mouse on smaller displays and at higher display scaling. The final action is labeled **Install** so its effect is clear.
+The acknowledgment checkbox is positioned near the top of the page with a full-width click area, clear of the wizard footer. It includes a self-attestation that the user is at least 13 or has parent/guardian permission where required. This is not verified parental consent or age verification. The final action is labeled **Install** so its effect is clear.
 
 The confirmation uses one required checkbox and explains:
 
@@ -15,12 +15,17 @@ The confirmation uses one required checkbox and explains:
 
 ## Local consent record
 
-After the user checks the box and chooses **Install**, setup stores the accepted consent version, local acceptance time, and category IDs in this Windows account before installation proceeds:
+After the user checks the box and chooses **Install**, setup stores the accepted consent version, local acceptance time, and category IDs in this Windows account before installation proceeds. Consent version `1.0.1` reflects the expanded publisher, age, safe-install, and tampering disclosures and causes prior `1.0.0` records to be presented the page again:
 
 `HKEY_CURRENT_USER\Software\SC-DS\InstallationManager\Consent`
 
-The `SC-DS` registry path is a legacy compatibility key retained so users who already accepted the prior installer consent do not need to repeat the same confirmation solely because the product name changed to SoundHub.
+The `SC-DS` registry path is a legacy compatibility key retained to preserve existing user records.
 
-Values are `Version`, `AcceptedAtLocal`, and `Categories`. The acceptance time is local Windows time, not UTC. The record stays on this PC and is not sent to SoundCloud, GitHub, or the app publisher. Consent version `1.0.0` is skipped on future installs while the recorded version matches. If the consent wording or covered categories materially change, setup's consent version must be incremented; the next installer then presents the page again. Canceling or failing to save the record prevents installation from continuing.
+Values are `Version`, `AcceptedAtLocal`, and `Categories`. The acceptance time is local Windows time, not UTC. The record stays on this PC and is not sent to SoundCloud, GitHub, or the app publisher. Consent version `1.0.1` is skipped on future installs while the recorded version matches. If the consent wording or covered categories materially change, setup's consent version must be incremented; the next installer then presents the page again. Canceling or failing to save the record prevents installation from continuing.
 
 Uninstall preserves this record, the user's workspace, and encrypted credentials. The app installer is distinct from Windows/system components: its bundled Electron runtime is part of the app package, while Windows provides the operating-system services listed above.
+
+
+## Latest update
+
+The 2026-12-28.2 notices identify Black Lion Studios as a subsidiary of Solid Art Entertainment, LLC; link to the Firebase Legal center; summarize safe-source and malware/tampering expectations; and clarify that the manager does not scan the computer or automatically remove software. It does not claim to prevent reverse engineering or detect malware.

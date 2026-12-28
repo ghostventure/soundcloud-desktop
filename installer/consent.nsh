@@ -5,7 +5,7 @@
 ; Include this file from build/installer.nsh, then add:
 ; Page custom SCManagerConsentPage SCManagerConsentLeave
 ; immediately after the generated catalog page and before MUI_PAGE_INSTFILES.
-!define SC_MANAGER_CONSENT_VERSION "1.0.0"
+!define SC_MANAGER_CONSENT_VERSION "1.0.1"
 !define SC_MANAGER_CONSENT_KEY "Software\SC-DS\InstallationManager\Consent"
 
 Var SCMConsentDialog
@@ -46,15 +46,16 @@ Function SCManagerConsentPage
   Pop $0
   ; Keep the confirmation control near the top of the page so it stays clear
   ; of the wizard footer at high DPI and smaller display resolutions.
-  ${NSD_CreateCheckbox} 0 18u 100% 32u "I have read and understand these notices, agree to continue, and may use content I upload."
+  ${NSD_CreateCheckbox} 0 18u 100% 32u "I have read and understand these notices, am at least 13 (or have parent/guardian permission if required), and may use content I upload."
   Pop $SCMConsentCheck
   ${NSD_OnClick} $SCMConsentCheck SCManagerConsentToggle
 
   nsDialogs::CreateControl "EDIT" "${WS_CHILD}|${WS_VISIBLE}|${WS_VSCROLL}|${ES_MULTILINE}|${ES_READONLY}|${ES_AUTOVSCROLL}" "${WS_EX_CLIENTEDGE}" 0 53u 100% 42u ""
   Pop $SCMConsentText
-  StrCpy $0 "INDEPENDENT APP$\r$\nBlack Lion Studios supports SoundCloud. SoundHub is an independent product, currently not affiliated with or endorsed by SoundCloud; status may change.$\r$\n$\r$\nDMCA / COPYRIGHT$\r$\nUpload only content you own or may use. You are responsible for copyright/DMCA notices. No legal advice or protection.$\r$\n$\r$\n"
+  StrCpy $0 "PUBLISHER / LATEST UPDATE$\r$\nSoundHub is developed by Black Lion Studios, a subsidiary of Solid Art Entertainment, LLC. Independent of SoundCloud.$\r$\nLatest update: 2026-12-28.2. Review the linked Legal center for current Terms, Privacy, Copyright/DMCA, and security notices.$\r$\n$\r$\n"
+  StrCpy $0 "$0SAFE INSTALL / COPYRIGHT$\r$\nUse only the official GitHub release. Do not disable Windows security or run altered installers. Upload only content you may use; you are responsible for claims and notices. No legal advice or legal protection is provided.$\r$\n$\r$\n"
   StrCpy $0 "$0SOUNDCLOUD SERVICES$\r$\nAPI features: feed, comments, followed-artist tracks, catalog sync, uploads, metrics. Team inbox and processing status unavailable. SoundCloud terms apply. Sign-in opens browser; GitHub checks/downloads updates when requested.$\r$\n$\r$\n"
-  StrCpy $0 "$0PRIVACY / COMPONENTS$\r$\nWorkspace and account snapshots stay local. Credentials use Electron safeStorage/Windows DPAPI; consent stays local. Optional support bundle: app version, health, sanitized events; excludes content, credentials, account IDs, paths, raw errors. Full privacy/license notice bundled and in Settings.$\r$\nElectron/Chromium/Node.js included. Windows provides networking/file dialogs; no .NET, WebView2, or Visual C++ runtime needed."
+  StrCpy $0 "$0PRIVACY / COMPONENTS$\r$\nWorkspace/account data and consent stay local; credentials use Windows DPAPI. Optional support bundle excludes content, credentials, account IDs, paths, raw errors. Full notice is bundled and in Settings. Electron/Chromium/Node.js are included.$\r$\n$\r$\nTAMPERING / MALWARE$\r$\nDo not alter, bypass, or redistribute the manager to add malware or evade checks. Report suspected issues through the publisher's verified security contact. The manager does not scan the PC or automatically remove software."
   ${NSD_SetText} $SCMConsentText $0
 
   ${NSD_CreateButton} 0 97u 174u 13u "SoundCloud terms"
@@ -63,6 +64,9 @@ Function SCManagerConsentPage
   ${NSD_CreateButton} 180u 97u 174u 13u "API terms"
   Pop $0
   ${NSD_OnClick} $0 SCManagerOpenApiTerms
+  ${NSD_CreateButton} 0 113u 174u 13u "Legal center / full notices"
+  Pop $0
+  ${NSD_OnClick} $0 SCManagerOpenLegal
 
   ; Make the final action explicit. This is the last review page before the
   ; installer copies files, so the standard wizard Next button must say what it does.
@@ -127,5 +131,9 @@ FunctionEnd
 
 Function SCManagerOpenApiTerms
   ExecShell "open" "https://developers.soundcloud.com/docs/api/terms-of-use"
+FunctionEnd
+
+Function SCManagerOpenLegal
+  ExecShell "open" "https://soundhub-by-black-lion-studios.web.app/legal.html"
 FunctionEnd
 !endif

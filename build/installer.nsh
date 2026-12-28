@@ -30,7 +30,7 @@ SCMConsentSilentCheck:
   ReadRegStr $SCMCheckVersion HKCU "Software\SC-DS\InstallationManager\Consent" "Version"
   ReadRegStr $SCMCheckTimestamp HKCU "Software\SC-DS\InstallationManager\Consent" "AcceptedAtLocal"
   ReadRegStr $SCMCheckCategories HKCU "Software\SC-DS\InstallationManager\Consent" "Categories"
-  StrCmp $SCMCheckVersion "1.0.0" 0 SCMConsentSilentDenied
+  StrCmp $SCMCheckVersion "1.0.1" 0 SCMConsentSilentDenied
   StrCmp $SCMCheckTimestamp "" SCMConsentSilentDenied 0
   StrCmp $SCMCheckCategories "copyright-rights,legal-privacy,soundcloud-third-party-services,windows-runtime,service-network-use,soundcloud-supported-functions" 0 SCMConsentSilentDenied
   Goto SCMConsentSilentComplete
