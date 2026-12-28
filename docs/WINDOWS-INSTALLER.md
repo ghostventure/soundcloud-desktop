@@ -8,10 +8,10 @@ The Windows x64 setup is self-contained. It carries the app files and Electron 4
 
 From the project folder:
 
-- `npm run dist:installer` builds `dist/SoundHub Installation Manager-Setup-1.0.1.exe`.
+- `npm run dist:installer` builds `dist/SoundHub Installation Manager-Setup-1.0.2.exe`.
 - `npm run dist` builds the SoundHub Installation Manager setup.
 
-The 1.0.1 package is configured for distribution through the SoundHub Installation Manager only. Run setup before first use; portable copies are not part of this package because they would bypass the install-time consent and compatibility checks. The consent page presents the current publisher, privacy, safe-install, copyright, and tampering summary; links to SoundCloud terms and the [SoundHub Firebase Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html); and requires the updated consent version `1.0.1`. The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is bundled with the app and available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
+The 1.0.2 package is the current Windows x64 release. Its installed app checks the fixed GitHub Releases repository automatically at startup. When a newer stable release is available, it downloads and verifies the matching installer in the background, then asks before setup opens. Setup requires consent version `1.0.2`; previous consent records are presented with the updated notices. The consent page presents the current publisher, privacy, safe-install, copyright, and tampering summary; links to SoundCloud terms and the [SoundHub Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is bundled with the app and available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
 
 The desktop app's Windows identity (`appId`), consent registry key, and `%APPDATA%\Soundcloud Desktop` data folder are retained for upgrades. This keeps prior workspaces, encrypted connection data, and consent available; these are internal compatibility identifiers, while the installer and app display the unified SoundHub name.
 
@@ -23,7 +23,7 @@ Setup checks for x64 Windows before changing program files and requires Windows 
 
 Electron bundles Chromium and Node.js. Windows already provides DPAPI credential protection, networking, notifications, and file dialogs. This app has no production npm dependencies or native Node modules and does not need separate .NET Framework, WebView2, Visual C++ Redistributable, Java, or Microsoft Store packages. Setup detects no other external runtime dependency, so it offers no buttons for those packages.
 
-Internet access and a default browser are used by SoundCloud sign-in, SoundCloud API features, and GitHub update checks. They are not needed to install or open the app. Windows launches the browser already selected by the user.
+Internet access and a default browser are used by SoundCloud sign-in and API features. The automatic GitHub release check and verified installer download need internet access; they do not open a browser. Internet access is not required to open SoundHub after it is installed.
 
 ## Component catalog
 

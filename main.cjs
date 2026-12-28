@@ -14,6 +14,7 @@ app.setAppUserModelId('com.soundclouddesktop.artist');
 if(app.isPackaged){for(const flag of ['remote-debugging-port','remote-debugging-pipe','inspect','inspect-brk'])app.commandLine.removeSwitch(flag);}
 let win,store,tray,uploadController,account,uploadJournal; let quitting=false;
 let updateDownloadController=null,updateDownloadActive=false,updateInstallActive=false;
+let automaticUpdateStarted=false;
 const updateRepo={owner:'ghostventure',name:'soundcloud-desktop'};
 const updateVersionPattern=/^v?(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 const recoveryCandidateIdPattern=/^(?:previous|workspace-\d{13}-[a-f0-9]{64}\.json)$/i;
@@ -271,6 +272,21 @@ async function fetchVerifiedUpdate(expectedVersion,signal){
  return {summary:{supported:true,currentVersion:app.getVersion(),latestVersion,available:true,releaseUrl:expectedReleaseUrl,publishedAt,releaseNotes,installer:{name:installer.name,size:installer.size,digest:installer.digest}},installer};
 }
 async function checkGitHubUpdate(expectedVersion){return (await fetchVerifiedUpdate(expectedVersion)).summary;}
+async function runAutomaticGitHubUpdate(){
+ if(automaticUpdateStarted||!app.isPackaged||process.platform!=='win32'||process.arch!=='x64')return;
+ automaticUpdateStarted=true;
+ try{
+  const summary=await checkGitHubUpdate();
+  if(!summary.supported||!summary.available)return;
+  const downloaded=await downloadGitHubUpdate(summary.latestVersion);
+  if(!downloaded.downloaded)return;
+  sendUpdateProgress({version:summary.latestVersion,phase:'ready',received:downloaded.size,total:downloaded.size});
+  await installGitHubUpdate(summary.latestVersion);
+ }catch(error){
+  const message=redactDiagnosticText(error?.message||error);
+  recordDiagnostic('automatic-github-update',message);
+ }
+}
 async function resolveStagingDirectory(){
  const base=await fs.promises.realpath(app.getPath('userData'));
  const directory=path.join(base,'updates');await fs.promises.mkdir(directory,{recursive:true});
@@ -596,6 +612,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else {
    try{return await net.fetch(pathToFileURL(file).toString(),{headers});}catch{return new Response('File unavailable',{status:404});}
   });
   createWindow();
+  setTimeout(()=>{void runAutomaticGitHubUpdate();},15000);
   try{account=require('./connection.cjs').createConnection(app.getPath('userData'));}catch(e){const message=redactDiagnosticText(e?.message||e);recordDiagnostic('connection-startup',message);dialog.showErrorBox('SoundCloud connection',message);}
   handler('account:status',()=>account?account.status():{configured:false,connected:false});
   handler('account:activity-feed',()=>account?account.activityFeed():Promise.reject(Error('Connect your SoundCloud account first.')));

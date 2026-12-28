@@ -5,7 +5,7 @@
 ; Include this file from build/installer.nsh, then add:
 ; Page custom SCManagerConsentPage SCManagerConsentLeave
 ; immediately after the generated catalog page and before MUI_PAGE_INSTFILES.
-!define SC_MANAGER_CONSENT_VERSION "1.0.1"
+!define SC_MANAGER_CONSENT_VERSION "1.0.2"
 !define SC_MANAGER_CONSENT_KEY "Software\SC-DS\InstallationManager\Consent"
 
 Var SCMConsentDialog
@@ -54,7 +54,7 @@ Function SCManagerConsentPage
   Pop $SCMConsentText
   StrCpy $0 "PUBLISHER / LATEST UPDATE$\r$\nSoundHub is developed by Black Lion Studios, a subsidiary of Solid Art Entertainment, LLC. Independent of SoundCloud.$\r$\nLatest update: 2026-12-28.2. Review the linked Legal center for current Terms, Privacy, Copyright/DMCA, and security notices.$\r$\n$\r$\n"
   StrCpy $0 "$0SAFE INSTALL / COPYRIGHT$\r$\nUse only the official GitHub release. Do not disable Windows security or run altered installers. Upload only content you may use; you are responsible for claims and notices. No legal advice or legal protection is provided.$\r$\n$\r$\n"
-  StrCpy $0 "$0SOUNDCLOUD SERVICES$\r$\nAPI features: feed, comments, followed-artist tracks, catalog sync, uploads, metrics. Team inbox and processing status unavailable. SoundCloud terms apply. Sign-in opens browser; GitHub checks/downloads updates when requested.$\r$\n$\r$\n"
+  StrCpy $0 "$0SOUNDCLOUD SERVICES / UPDATES$\r$\nAPI features: feed, comments, followed-artist tracks, catalog sync, uploads, metrics. Team inbox and processing status unavailable. SoundCloud terms apply. GitHub is checked automatically on app launch; a newer installer is downloaded and verified, then setup opens only after you approve.$\r$\n$\r$\n"
   StrCpy $0 "$0PRIVACY / COMPONENTS$\r$\nWorkspace/account data and consent stay local; credentials use Windows DPAPI. Optional support bundle excludes content, credentials, account IDs, paths, raw errors. Full notice is bundled and in Settings. Electron/Chromium/Node.js are included.$\r$\n$\r$\nTAMPERING / MALWARE$\r$\nDo not alter, bypass, or redistribute the manager to add malware or evade checks. Report suspected issues through the publisher's verified security contact. The manager does not scan the PC or automatically remove software."
   ${NSD_SetText} $SCMConsentText $0
 
