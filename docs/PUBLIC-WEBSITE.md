@@ -1,13 +1,13 @@
 # SoundHub public website
 
-- **Product release represented:** 1.0.1 · Windows 10/11 x64
+- **Product releases represented:** Windows 1.0.3 (Windows 10/11 x64) and macOS 1.0.3 build 4 (macOS 13+, Intel and Apple silicon)
 - **Public site:** <https://soundhub-by-black-lion-studios.web.app/>
 - **Online user guide:** <https://soundhub-by-black-lion-studios.web.app/guide.html>
 - **Legal Center:** <https://soundhub-by-black-lion-studios.web.app/legal.html>
 
 ## What the website contains
 
-- **Product homepage:** product summary, actual 1.0.3 capabilities, a local-first workflow, SoundCloud connection prerequisites, official track preview, FAQs, and installer/release links.
+- **Product homepage:** product summary, current capabilities, a local-first workflow, SoundCloud connection prerequisites, official track preview, FAQs, and Firebase manager downloads.
 - **User guide:** illustrated quick start, navigation, profile setup, SoundCloud API registration and connection, catalog sync, audio library, upload review, release and promotion planning, local data, backup/recovery, updates, accessibility, and troubleshooting.
 - **Legal Center:** links to privacy, website terms, proposed desktop EULA, acceptable use, data lifecycle, privacy requests, purchases/refunds, copyright/takedown, SoundCloud API attribution, third-party notices, accessibility, security, trademarks, and publisher contact.
 - **Discovery assets:** `robots.txt`, `sitemap.xml`, canonical metadata, social-share metadata, and SoftwareApplication structured data.
@@ -21,7 +21,16 @@ The public page describes features documented in the current app release: local 
 
 SoundHub is independent software from Black Lion Studios. It is not affiliated with, sponsored by, or endorsed by SoundCloud. SoundCloud currently requires an Artist Pro subscription to register an API application and receive credentials. Link to the [current SoundCloud registration instructions](https://developers.soundcloud.com/docs/api/register-app) and review the provider's current terms; access requirements may change.
 
-The current 1.0.3 Windows installer is unsigned and may show a Windows unknown-publisher warning. The GitHub release page includes a SHA-256 checksum. The website's download button should continue to point to the official `releases/latest` page so users see the current installer and release metadata.
+## Distribution flow
+
+The website download buttons point only to small manager files on Firebase; musicians do not need to visit GitHub or choose an app package.
+
+- Windows manager: <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.0.3.exe>
+- macOS manager: <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-macOS-1.0.3.zip>
+- Windows app payload and update manager assets: [GitHub v1.0.3](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.0.3)
+- macOS app DMG payload: [GitHub v1.0.3](https://github.com/ghostventure/SoundHub/releases/tag/v1.0.3)
+
+The Windows NSIS Web manager fetches the separate `.nsis.7z` app payload from its fixed GitHub release and validates the embedded SHA-512 before extraction. The installed app checks for newer managers, validates the GitHub release SHA-256 metadata, and asks before setup opens. The macOS manager fetches the latest stable DMG, validates its GitHub SHA-256 and asset size, offers **Install** or **Later**, and uses the macOS authorization dialog for installation. The Windows manager is unsigned and may show an unknown-publisher warning. The macOS manager and app are ad-hoc signed and not notarized by Apple.
 
 ## Legal content status
 
@@ -33,12 +42,12 @@ The website does not currently offer account registration, public user uploads, 
 
 When publishing a new desktop release:
 
-1. Verify the new stable version, installer filename, operating-system support, checksum, signing state, and release notes from the actual GitHub release.
-2. Update the static release badge and release-notes link in `SoundHubMarketingSite/dist/index.html`, its SoftwareApplication `softwareVersion`, the site user-guide version, the online guide metadata, and this document.
+1. Verify app and manager versions, operating-system support, checksums, signing state, and release notes from the actual GitHub releases.
+2. Keep public download buttons pointed at Firebase-hosted manager files. Never point musician-facing CTAs at GitHub release pages or copy full app payloads to Firebase.
 3. Recheck each marketing claim against the released application and update the source user guide in `docs/USER-GUIDE.md` plus the online guide page.
 4. Update `sitemap.xml`'s `lastmod` values when substantial content changes. Keep `robots.txt` pointed at the public sitemap.
 5. Preserve the independence statement, current SoundCloud prerequisites, unsigned-installer disclosure, and legal draft banners until their underlying facts change.
-6. Deploy the static source to Firebase Hosting and the owner-private Sites copy; confirm the homepage, guide, artwork, icon, sitemap, and legal routes are live.
+6. Deploy the static source to Firebase Hosting; confirm both manager files, their checksum sidecars, the homepage, guides, artwork, icon, sitemap, and legal routes are live.
 
 ## Related source and operations files
 

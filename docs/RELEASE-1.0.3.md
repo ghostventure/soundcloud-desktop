@@ -13,3 +13,5 @@ The installed Windows app checks the fixed GitHub Releases repository automatica
 - The Windows manager is unsigned and may trigger an unknown-publisher warning.
 - The payload SHA-512 is embedded into the bootstrapper by electron-builder and checked before extraction. The app updater also verifies GitHub release SHA-256 metadata before opening the manager.
 - The manager does not scan for malware, remove software, or install without visible consent.
+
+The public website downloads only the small manager from Firebase: [Windows manager](https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.0.3.exe). Its app payload remains on the [GitHub v1.0.3 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.0.3). The Mac manager is also hosted on Firebase; its separate universal app DMG remains on the [SoundHub v1.0.3 release](https://github.com/ghostventure/SoundHub/releases/tag/v1.0.3).
