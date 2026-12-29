@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "managerName": "SoundHub Installation Manager",
   "desktopApp": "SoundHub",
-  "desktopVersion": "1.0.2",
+  "desktopVersion": "1.0.3",
   "items": [
     {
       "id": "soundcloud-activity-feed",

@@ -7,7 +7,7 @@
 !endif
 
 !define MUI_WELCOMEPAGE_TITLE "SoundHub Installation Manager"
-!define MUI_WELCOMEPAGE_TEXT "Installs SoundHub 1.0.2. Setup contains the app and its runtime; no extra component choices are needed."
+!define MUI_WELCOMEPAGE_TEXT "Installs SoundHub 1.0.3. Setup contains the app and its runtime; no extra component choices are needed."
 
 !ifndef BUILD_UNINSTALLER
 Var CatalogDialog

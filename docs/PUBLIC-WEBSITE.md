@@ -7,7 +7,7 @@
 
 ## What the website contains
 
-- **Product homepage:** product summary, actual 1.0.2 capabilities, a local-first workflow, SoundCloud connection prerequisites, official track preview, FAQs, and installer/release links.
+- **Product homepage:** product summary, actual 1.0.3 capabilities, a local-first workflow, SoundCloud connection prerequisites, official track preview, FAQs, and installer/release links.
 - **User guide:** illustrated quick start, navigation, profile setup, SoundCloud API registration and connection, catalog sync, audio library, upload review, release and promotion planning, local data, backup/recovery, updates, accessibility, and troubleshooting.
 - **Legal Center:** links to privacy, website terms, proposed desktop EULA, acceptable use, data lifecycle, privacy requests, purchases/refunds, copyright/takedown, SoundCloud API attribution, third-party notices, accessibility, security, trademarks, and publisher contact.
 - **Discovery assets:** `robots.txt`, `sitemap.xml`, canonical metadata, social-share metadata, and SoftwareApplication structured data.
@@ -21,7 +21,7 @@ The public page describes features documented in the current app release: local 
 
 SoundHub is independent software from Black Lion Studios. It is not affiliated with, sponsored by, or endorsed by SoundCloud. SoundCloud currently requires an Artist Pro subscription to register an API application and receive credentials. Link to the [current SoundCloud registration instructions](https://developers.soundcloud.com/docs/api/register-app) and review the provider's current terms; access requirements may change.
 
-The current 1.0.2 Windows installer is unsigned and may show a Windows unknown-publisher warning. The GitHub release page includes a SHA-256 checksum. The website's download button should continue to point to the official `releases/latest` page so users see the current installer and release metadata.
+The current 1.0.3 Windows installer is unsigned and may show a Windows unknown-publisher warning. The GitHub release page includes a SHA-256 checksum. The website's download button should continue to point to the official `releases/latest` page so users see the current installer and release metadata.
 
 ## Legal content status
 

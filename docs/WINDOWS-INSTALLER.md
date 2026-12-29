@@ -4,14 +4,14 @@
 
 `SoundHub Installation Manager` is the setup program for **SoundHub**. Black Lion Studios created and publishes SoundHub and supports SoundCloud. SoundHub is currently an independent product and is not affiliated with or endorsed by SoundCloud; this relationship status may change. It installs the desktop app automatically; the component catalog is informational, and there is no feature-by-feature selection or extra install step.
 
-The Windows x64 setup is self-contained. It carries the app files and Electron 44.3.0 runtime inside the executable. The setup does not download program files or prerequisite packages while installing. It can be copied to an offline PC and used without Node.js, npm, a package manager, or an internet connection.
+The Firebase-hosted Windows manager is a small NSIS Web bootstrapper. It does not contain the SoundHub app. After the user reviews and accepts the setup consent page, it downloads the matching `nsis.7z` app package from the official GitHub release, verifies the package hash embedded in the manager, and installs it. Internet access is required for the initial install; users do not need to visit GitHub or select a package.
 
 From the project folder:
 
-- `npm run dist:installer` builds `dist/SoundHub Installation Manager-Setup-1.0.2.exe`.
+- `npm run dist:installer` builds `dist/SoundHub Installation Manager-Setup-1.0.3.exe` and `dist/soundhub-1.0.3-x64.nsis.7z`.
 - `npm run dist` builds the SoundHub Installation Manager setup.
 
-The 1.0.2 package is the current Windows x64 release. Its installed app checks the fixed GitHub Releases repository automatically at startup. When a newer stable release is available, it downloads and verifies the matching installer in the background, then asks before setup opens. Setup requires consent version `1.0.2`; previous consent records are presented with the updated notices. The consent page presents the current publisher, privacy, safe-install, copyright, and tampering summary; links to SoundCloud terms and the [SoundHub Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is bundled with the app and available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
+The 1.0.3 web manager is hosted on Firebase; the actual SoundHub app package is hosted in the `ghostventure/soundcloud-desktop` GitHub release. The installed app checks GitHub automatically at startup, downloads and verifies a newer stable web manager in the background, then asks before setup opens. Setup requires consent version `1.0.2`; previous consent records are presented with the updated notices. The consent page presents the current publisher, privacy, safe-install, copyright, tampering, and update summary; links to SoundCloud terms and the [SoundHub Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
 
 The desktop app's Windows identity (`appId`), consent registry key, and `%APPDATA%\Soundcloud Desktop` data folder are retained for upgrades. This keeps prior workspaces, encrypted connection data, and consent available; these are internal compatibility identifiers, while the installer and app display the unified SoundHub name.
 
@@ -23,7 +23,7 @@ Setup checks for x64 Windows before changing program files and requires Windows 
 
 Electron bundles Chromium and Node.js. Windows already provides DPAPI credential protection, networking, notifications, and file dialogs. This app has no production npm dependencies or native Node modules and does not need separate .NET Framework, WebView2, Visual C++ Redistributable, Java, or Microsoft Store packages. Setup detects no other external runtime dependency, so it offers no buttons for those packages.
 
-Internet access and a default browser are used by SoundCloud sign-in and API features. The automatic GitHub release check and verified installer download need internet access; they do not open a browser. Internet access is not required to open SoundHub after it is installed.
+Internet access and a default browser are used by SoundCloud sign-in and API features. The first manager install requires internet access to fetch the app package from GitHub; automatic update checks and verified manager downloads also need internet access. These flows do not open a browser. Internet access is not required to open SoundHub after it is installed.
 
 ## Component catalog
 
@@ -44,4 +44,4 @@ Code signing is optional for Windows release builds. Unsigned installers may sho
 
 ## Build requirements
 
-Creating setup requires `npm ci`, then `npm run dist:installer`. The build machine needs network access to fetch the locked development tools and Electron if they are not cached. The resulting setup executable is self-contained and does not need network access to install.
+Creating setup requires `npm ci`, then `npm run dist:installer`. The build machine needs network access to fetch the locked development tools and Electron if they are not cached. The generated manager is a small web bootstrapper; the app package is a separate release asset on GitHub and is downloaded during setup.

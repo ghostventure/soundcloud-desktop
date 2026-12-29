@@ -10,11 +10,11 @@ Created and published by Black Lion Studios. Black Lion Studios supports SoundCl
 - [Legal Center](https://soundhub-by-black-lion-studios.web.app/legal.html) — privacy, terms, copyright, API attribution, security, accessibility, and related notices.
 - [Latest stable release](https://github.com/ghostventure/soundcloud-desktop/releases/latest) — installer, release notes, and checksum.
 
-The website describes the current 1.0.2 Windows x64 release. Its legal pages identify open publisher details that still require completion and attorney review; the proposed EULA is not yet the installer’s bundled license. See [public website documentation](docs/PUBLIC-WEBSITE.md) for the current site inventory and publishing notes.
+The website describes the current 1.0.3 Windows x64 release. Its legal pages identify open publisher details that still require completion and attorney review; the proposed EULA is not yet the installer’s bundled license. See [public website documentation](docs/PUBLIC-WEBSITE.md) for the current site inventory and publishing notes.
 
 ## Current project version
 
-The current stable source, package metadata, and published installer are version 1.0.2. It includes API-backed SoundCloud activity, comments review, followed-artist recent tracks, sync-based performance milestones, and CSV export. The installer is named **SoundHub Installation Manager**. See the [1.0.2 release notes](docs/RELEASE-1.0.2.md), [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md), [SoundHub user guide](docs/USER-GUIDE.md), and [security and local data protection](docs/SECURITY-1.0.0.md).
+The current stable source and app package are version 1.0.3. It includes API-backed SoundCloud activity, comments review, followed-artist recent tracks, sync-based performance milestones, and CSV export. The Windows setup manager is a small web bootstrapper; it downloads the app package from GitHub and verifies it before install. See the [1.0.3 release notes](docs/RELEASE-1.0.3.md), [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md), [SoundHub user guide](docs/USER-GUIDE.md), and [security and local data protection](docs/SECURITY-1.0.0.md).
 
 Version 0.2.7 added catalog filters and comparison tools, track review and detail tools, workspace accessibility and navigation options, and encrypted multi-account switching. Backend catalog snapshots and workspace saves also use less memory and disk space. See [0.2.7 release notes](docs/RELEASE-0.2.7.md).
 
@@ -26,7 +26,7 @@ The workspace navigation groups related areas so the main artist tasks are easie
 
 ## Run and build
 
-The app is an Electron desktop application targeting 64-bit Windows 10 and 11. Its setup is self-contained and installs the app by default; no separate runtime package or manual component selection is required. See [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md) for package contents and build commands.
+The app is an Electron desktop application targeting 64-bit Windows 10 and 11. The small Firebase-hosted manager downloads the app payload from the official GitHub release, verifies it, and runs the visible consent and install flow. Users do not need to select or download the GitHub package themselves. See [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md) for package contents and build commands.
 
 ## Included
 
@@ -46,7 +46,7 @@ The app is an Electron desktop application targeting 64-bit Windows 10 and 11. I
 - Local upload response tracking, artwork crop preview, and audio file details; update scheduling, crop transforms, SoundCloud click analytics, and remote processing history are not provided by the current API.
 - Bounded SoundCloud catalog sync with encrypted progress checkpoints, freshness metadata, and local absence tombstones; interrupted syncs preserve the last completed snapshot but do not resume.
 - Upload attempt recovery with local receipt journaling and a duplicate-attempt guard. An uncertain result must be checked in SoundCloud before the local review item is cleared; SoundCloud does not provide a remote idempotency guarantee here.
-- Automatic GitHub stable-release checks at app launch. Installed Windows builds download and verify a matching NSIS installer against GitHub SHA-256 metadata, then ask before setup opens. Version 1.0.2 uses the SoundHub Installation Manager so first use includes compatibility checks and required consent.
+- Automatic GitHub stable-release checks at app launch. Installed Windows builds download and verify a matching NSIS web manager against GitHub SHA-256 metadata, then ask before setup opens. Version 1.0.3 uses the SoundHub Installation Manager so first use includes compatibility checks and required consent.
 - Content-hash duplicate checks for newly imported local audio, checksummed workspace backups with legacy JSON restore support, and bounded local workspace recovery points.
 - Per-account identity binding and persisted cooldowns, upload-time audio signature/file identity checks, and Settings display of reported OAuth scopes plus observed per-route quota headers.
 - Local daily follower and track-count history captured during successful catalog syncs; this is not SoundCloud time-series analytics.

@@ -1,6 +1,6 @@
 # SoundHub User Guide
 
-**Version 1.0.2 | Windows 10 and 11**
+**Version 1.0.3 | Windows 10 and 11**
 
 SoundHub helps you organize music on this PC, prepare releases, and work with the SoundCloud account you connect. Your local music library and your online SoundCloud catalog are separate. Importing a file does not upload it; uploading is always a separate action.
 
@@ -161,9 +161,9 @@ In **System health & support**, select **Refresh system health** to check storag
 
 ## Check for updates
 
-In Settings, choose **Check GitHub for updates** when you want to check the latest stable release. SoundHub checks the fixed [Black Lion Studios GitHub repository](https://github.com/ghostventure/soundcloud-desktop), downloads the matching Windows setup only when you request it, and verifies its SHA-256 against the GitHub release metadata. If the installer is signed, SoundHub also checks that the signature is valid and identifies Black Lion Studios. It repeats verification before opening setup. You must confirm before setup opens; updates are not silently installed and are not checked in the background.
+SoundHub checks the fixed GitHub release repository automatically when the app starts. If a newer stable Windows release is available, the app downloads and verifies the small web manager in the background, then asks before opening setup. The web manager fetches the matching SoundHub app package from GitHub, verifies its embedded hash, and installs only after the visible consent page. You do not need to visit GitHub or choose a package. A manual update check remains available in Settings.
 
-The 1.0.2 Windows release uses **SoundHub Installation Manager**. SoundHub checks GitHub for stable updates automatically when it starts. If a newer release is available, it downloads the installer in the background, verifies its published SHA-256, and asks before setup opens. Setup opens visibly so you can review it; no update is installed without your approval. Updated legal notices require renewed consent before installation proceeds. Unsigned installers may show a Windows unknown-publisher warning when opened directly.
+The 1.0.3 Windows release uses **SoundHub Installation Manager**. The Firebase download is a small bootstrapper; the app payload is fetched from the official GitHub release during setup. The manager opens visibly, verifies the payload, and requires the current consent record before it installs. Unsigned managers may show a Windows unknown-publisher warning when opened directly.
 
 ## Keyboard and accessibility
 
@@ -200,5 +200,5 @@ SoundHub is created and published by Black Lion Studios, which supports SoundClo
 - [Security and local data protection](SECURITY-1.0.0.md)
 - [First-run consent details](FIRST-RUN-CONSENT.md)
 - [Windows installer and runtime requirements](WINDOWS-INSTALLER.md)
-- [Version 1.0.2 release notes](RELEASE-1.0.2.md)
+- [Version 1.0.3 release notes](RELEASE-1.0.3.md)
 - [Project README](../README.md)
