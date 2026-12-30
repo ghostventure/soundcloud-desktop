@@ -1,7 +1,7 @@
 {
   "name": "soundhub",
   "productName": "SoundHub",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "An independent Windows workspace by Black Lion Studios",
   "author": "Black Lion Studios",
   "private": true,
@@ -10,17 +10,19 @@
     "start": "electron .",
     "test": "node tests/smoke.cjs",
     "catalog:build": "node scripts/generate-installer-catalog.cjs",
-    "dist": "npm run catalog:build && electron-builder --win nsis-web --x64",
-    "dist:installer": "npm run catalog:build && electron-builder --win nsis-web --x64"
+    "dist": "npm run catalog:build && electron-builder --win nsis --x64",
+    "dist:installer": "npm run catalog:build && electron-builder --win nsis --x64",
+    "dist:web": "npm run catalog:build && electron-builder --win nsis-web --x64"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "electron": "44.3.0",
-    "electron-builder": "26.15.3",
-    "@playwright/test": "1.63.0"
+    "electron-builder": "26.15.3"
   },
   "build": {
     "appId": "com.soundclouddesktop.artist",
     "productName": "SoundHub",
+    "buildVersion": "1",
     "asar": true,
     "files": [
       "main.cjs",
@@ -43,7 +45,9 @@
     "win": {
       "icon": "assets/icon.ico",
       "forceCodeSigning": false,
-      "target": ["nsis-web"]
+      "target": [
+        "nsis"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -58,7 +62,7 @@
     },
     "nsisWeb": {
       "artifactName": "SoundHub Installation Manager-Setup-${version}.${ext}",
-      "appPackageUrl": "https://github.com/ghostventure/soundcloud-desktop/releases/download/v1.0.3/soundhub-1.0.3-x64.nsis.7z"
+      "appPackageUrl": "https://github.com/ghostventure/soundcloud-desktop/releases/download/v1.1.0/soundhub-1.1.0-x64.nsis.7z"
     },
     "electronFuses": {
       "runAsNode": false,
@@ -67,5 +71,8 @@
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true
     }
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5"
   }
 }

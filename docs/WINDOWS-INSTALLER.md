@@ -6,16 +6,17 @@
 
 The Windows download on the Firebase website is a small NSIS Web manager. It does not contain the SoundHub app. The user runs the manager, reviews and accepts its setup consent page, and setup automatically downloads the matching `nsis.7z` app package from the official GitHub release. It verifies the package hash embedded in the manager before extracting and installing the app. Internet access is required for the initial install; users do not need to visit GitHub or select a package.
 
-From the project folder:
+From the project folder, create the local full installer and matching app payload:
 
-- `npm run dist:installer` builds `dist/SoundHub Installation Manager-Setup-1.0.3.exe` and `dist/soundhub-1.0.3-x64.nsis.7z`.
-- `npm run dist` builds the SoundHub Installation Manager setup.
+- `npm run dist:installer` builds the full installer at `dist/SoundHub Installation Manager-Setup-1.1.0.exe`.
+- `npm run dist` builds the same full Windows installer.
+- `npm run dist:web` builds a small web manager and its separate `dist/soundhub-1.1.0-x64.nsis.7z` payload. The manager points to the v1.1.0 app payload on GitHub, so publish the payload before distributing the manager.
 
-The 1.0.3 Windows manager is hosted at <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.0.3.exe>; the actual SoundHub app package is hosted in the `ghostventure/soundcloud-desktop` GitHub release. The installed app checks GitHub automatically at startup, downloads and verifies a newer stable web manager in the background, then asks before setup opens. Setup requires consent version `1.0.2`; previous consent records are presented with the updated notices. The consent page presents the current publisher, privacy, safe-install, copyright, tampering, and update summary; links to SoundCloud terms and the [SoundHub Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
+The latest published Windows manager remains at <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.0.3.exe>; its app package is hosted in the `ghostventure/soundcloud-desktop` GitHub release. The local 1.1.0 Build 1 app checks GitHub at startup, at most once every 24 hours, and offers Accept / Decline before downloading a newer stable release. Accept downloads and verifies the matching Windows installer. Decline dismisses that release tag. Setup requires consent version `1.0.2`; previous consent records are presented with the updated notices. The consent page presents the current publisher, privacy, safe-install, copyright, tampering, and update summary; links to SoundCloud terms and the [SoundHub Legal center](https://soundhub-by-black-lion-studios.web.app/legal.html). The full [privacy and third-party notice](PRIVACY-AND-LICENSES.md) is available from Settings after installation. The age statement is a user self-attestation, not verified parental consent. The manager does not scan the computer or remove software.
 
 The desktop app's Windows identity (`appId`), consent registry key, and `%APPDATA%\Soundcloud Desktop` data folder are retained for upgrades. This keeps prior workspaces, encrypted connection data, and consent available; these are internal compatibility identifiers, while the installer and app display the unified SoundHub name.
 
-The assisted setup installs per-user without elevation, allows the install folder to be changed, and creates Start menu and desktop shortcuts. Uninstall removes app files and shortcuts while preserving the user's workspace and encrypted credentials.
+The assisted setup supports per-user installs and can upgrade an existing per-machine installation when launched with the needed Windows elevation. It allows the install folder to be changed and creates Start menu and desktop shortcuts. Uninstall removes app files and shortcuts while preserving the user's workspace and encrypted credentials.
 
 ## System check and external actions
 
@@ -44,4 +45,4 @@ Code signing is optional for Windows release builds. Unsigned installers may sho
 
 ## Build requirements
 
-Creating setup requires `npm ci`, then `npm run dist:installer`. The build machine needs network access to fetch the locked development tools and Electron if they are not cached. The generated manager is a small web bootstrapper; the app package is a separate release asset on GitHub and is downloaded during setup.
+Creating a full local installer requires `npm ci`, then `npm run dist:installer`. The build machine needs network access to fetch the locked development tools and Electron if they are not cached. `npm run dist:web` creates a small web bootstrapper plus the separate `nsis.7z` app payload. The bootstrapper downloads that payload from GitHub at install time, so publish the payload before distributing the manager.

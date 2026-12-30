@@ -17,10 +17,11 @@ let updateDownloadController=null,updateDownloadActive=false,updateInstallActive
 let automaticUpdateStarted=false;
 const updateRepo={owner:'ghostventure',name:'soundcloud-desktop'};
 const updateVersionPattern=/^v?(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
+const automaticUpdateCheckIntervalMs=24*60*60*1000;
 const recoveryCandidateIdPattern=/^(?:previous|workspace-\d{13}-[a-f0-9]{64}\.json)$/i;
 const updateMaxBytes=250*1024*1024;
 const diagnosticEvents=[];
-const safeDiagnosticCodes=new Set(['SC_UPLOAD_UNCERTAIN','EACCES','EADDRINUSE','EAI_AGAIN','ECONNRESET','ECONNREFUSED','EHOSTUNREACH','EIO','EINVAL','EISDIR','ENETUNREACH','ENOSPC','ENOENT','ENOTDIR','EPIPE','EPERM','ETIMEDOUT']);
+const safeDiagnosticCodes=new Set(['SC_UPLOAD_UNCERTAIN','SC_API_ERROR','SC_PREVIEW_ONLY','SC_PREVIEW_UNAVAILABLE','SC_RATE_LIMITED','SC_TOKEN_REVOKED','SC_TEMPORARILY_UNAVAILABLE','SC_UNEXPECTED_REDIRECT','EACCES','EADDRINUSE','EAI_AGAIN','ECONNRESET','ECONNREFUSED','EHOSTUNREACH','EIO','EINVAL','EISDIR','ENETUNREACH','ENOSPC','ENOENT','ENOTDIR','EPIPE','EPERM','ETIMEDOUT']);
 const urls={home:'https://soundcloud.com',upload:'https://soundcloud.com/upload',insights:'https://soundcloud.com/you/insights',tracks:'https://soundcloud.com/you/tracks',api:'https://developers.soundcloud.com/docs/api/register-app'};
 const audioExtensions=new Set(['.mp3','.wav','.flac','.ogg','.m4a','.aac','.aiff']);
 const contentHashPattern=/^[a-f0-9]{64}$/i;
@@ -80,7 +81,7 @@ function diagnosticCategory(message){
  if(/invalid|unsupported|too large|validation/.test(text))return 'validation';
  return 'operation';
 }
-function diagnosticCode(value){const code=String(value||'');return safeDiagnosticCodes.has(code)?code:'';}
+function diagnosticCode(value){const code=String(value||'');return safeDiagnosticCodes.has(code)||/^SC_PREVIEW_HTTP_[1-5]\d\d$/.test(code)?code:'';}
 function recordDiagnostic(channel,message,code){
  const safeChannel=/^[a-z0-9:-]{1,64}$/i.test(String(channel||''))?String(channel):'app';
  const safeCode=diagnosticCode(code);
@@ -118,6 +119,7 @@ const ipcContracts={
  'account:activity-feed':{args:[],limit:4,window:60000},
  'account:followings-tracks':{args:[],limit:4,window:60000},
  'account:comments':{args:[stringArg('SoundCloud track ID',160,{min:1,pattern:/^(?:soundcloud:tracks:\d{1,128}|[A-Za-z0-9_-]{1,128})$/})],limit:12,window:60000},
+ 'account:stream':{args:[stringArg('SoundCloud track ID',160,{min:1,pattern:/^(?:soundcloud:tracks:\d{1,128}|[A-Za-z0-9_-]{1,128})$/})],limit:30,window:60000},
  'account:export-performance-digest':{args:[],limit:4,window:60000},
  'account:disconnect':{args:[],limit:10,window:60000},
  'account:add':{args:[stringArg('account label',80)],limit:10,window:60000},
@@ -272,16 +274,32 @@ async function fetchVerifiedUpdate(expectedVersion,signal){
  return {summary:{supported:true,currentVersion:app.getVersion(),latestVersion,available:true,releaseUrl:expectedReleaseUrl,publishedAt,releaseNotes,installer:{name:installer.name,size:installer.size,digest:installer.digest}},installer};
 }
 async function checkGitHubUpdate(expectedVersion){return (await fetchVerifiedUpdate(expectedVersion)).summary;}
+function automaticUpdateStatePath(){return path.join(app.getPath('userData'),'github-update-state.json');}
+async function readAutomaticUpdateState(){
+ try{
+  const raw=JSON.parse(await fs.promises.readFile(automaticUpdateStatePath(),'utf8'));
+  return {lastCheckAt:typeof raw?.lastCheckAt==='string'&&Number.isFinite(Date.parse(raw.lastCheckAt))?raw.lastCheckAt:'',dismissedVersion:typeof raw?.dismissedVersion==='string'&&updateVersionPattern.test(raw.dismissedVersion)?raw.dismissedVersion:''};
+ }catch{return {lastCheckAt:'',dismissedVersion:''};}
+}
+async function writeAutomaticUpdateState(state){
+ const file=automaticUpdateStatePath(),temp=`${file}.${crypto.randomUUID()}.tmp`,body=JSON.stringify(state);
+ try{await fs.promises.writeFile(temp,body,{encoding:'utf8',flag:'wx'});await fs.promises.rename(temp,file);}finally{try{await fs.promises.unlink(temp);}catch{}}
+}
 async function runAutomaticGitHubUpdate(){
  if(automaticUpdateStarted||!app.isPackaged||process.platform!=='win32'||process.arch!=='x64')return;
  automaticUpdateStarted=true;
  try{
+  const state=await readAutomaticUpdateState(),lastCheck=Date.parse(state.lastCheckAt);
+  if(Number.isFinite(lastCheck)&&Date.now()-lastCheck<automaticUpdateCheckIntervalMs)return;
+  state.lastCheckAt=new Date().toISOString();await writeAutomaticUpdateState(state);
   const summary=await checkGitHubUpdate();
-  if(!summary.supported||!summary.available)return;
+  if(!summary.supported||!summary.available||summary.latestVersion===state.dismissedVersion)return;
+  const answer=await dialog.showMessageBox(win,{type:'info',buttons:['Decline','Accept'],defaultId:1,cancelId:0,message:`SoundHub ${summary.latestVersion} is available.`,detail:'Accept downloads the verified Windows installer and opens setup for review. Setup asks before installing. Decline dismisses this release.'});
+  if(answer.response!==1){state.dismissedVersion=summary.latestVersion;await writeAutomaticUpdateState(state);return;}
   const downloaded=await downloadGitHubUpdate(summary.latestVersion);
   if(!downloaded.downloaded)return;
   sendUpdateProgress({version:summary.latestVersion,phase:'ready',received:downloaded.size,total:downloaded.size});
-  await installGitHubUpdate(summary.latestVersion);
+  await installGitHubUpdate(summary.latestVersion,{acceptedAutomatically:true});
  }catch(error){
   const message=redactDiagnosticText(error?.message||error);
   recordDiagnostic('automatic-github-update',message);
@@ -388,7 +406,7 @@ async function downloadGitHubUpdate(version){
   updateDownloadController=null;updateDownloadActive=false;
  }
 }
-async function installGitHubUpdate(version){
+async function installGitHubUpdate(version,options={}){
  if(updateInstallActive)throw Error('The verified installer is already being opened.');
  if(updateDownloadActive)throw Error('Wait for the update download to finish first.');
  if(process.platform!=='win32'||process.arch!=='x64')throw Error('The verified installer handoff requires 64-bit Windows.');
@@ -399,8 +417,10 @@ async function installGitHubUpdate(version){
  const directory=await resolveStagingDirectory(),file=path.join(directory,`SoundHub-Setup-${version}.exe`);
  if(await hashStagedInstaller(file,installer.size)!==installer.digest)throw Error('The staged installer is missing or failed its SHA-256 check. Download and verify it again.');
  await verifyOptionalInstallerSignature(file);
- const answer=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Open installer'],defaultId:0,cancelId:0,message:`Open the verified SoundHub ${version} installer?`,detail:'The setup program will open for you to review and run. No update is installed silently; close the setup window to cancel.'});
- if(answer.response!==1)return {started:false,canceled:true};
+ if(!options.acceptedAutomatically){
+  const answer=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Open installer'],defaultId:0,cancelId:0,message:`Open the verified SoundHub ${version} installer?`,detail:'The setup program will open for you to review and run. No update is installed silently; close the setup window to cancel.'});
+  if(answer.response!==1)return {started:false,canceled:true};
+ }
  if(await hashStagedInstaller(file,installer.size)!==installer.digest)throw Error('The staged installer changed after review. Download and verify it again.');
  await verifyOptionalInstallerSignature(file);
  await new Promise((resolve,reject)=>{
@@ -588,7 +608,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else {
    if(u.hostname==='preview'){
     if(!/^(?:\d{1,128}|soundcloud:tracks:\d{1,128})$/.test(id)||!account)return new Response('Preview unavailable',{status:404});
     try{return await account.preview(id,request.headers.get('range')||'');}
-    catch{return new Response('SoundCloud preview unavailable',{status:502,headers:{'Cache-Control':'no-store'}});}
+    catch(error){const code=Number.isSafeInteger(error?.statusCode)&&error.statusCode>=400&&error.statusCode<=599?`SC_PREVIEW_HTTP_${error.statusCode}`:error?.code;recordDiagnostic('soundcloud-preview',error?.message||'preview request failed',code);return new Response('SoundCloud preview unavailable',{status:502,headers:{'Cache-Control':'no-store'}});}
    }
    if(!/^[A-Za-z0-9_-]{1,128}$/.test(id))return new Response('File unavailable',{status:404});
    const snapshot=store.read();let file='';
@@ -614,6 +634,13 @@ if(!app.requestSingleInstanceLock()) app.quit(); else {
   createWindow();
   setTimeout(()=>{void runAutomaticGitHubUpdate();},15000);
   try{account=require('./connection.cjs').createConnection(app.getPath('userData'));}catch(e){const message=redactDiagnosticText(e?.message||e);recordDiagnostic('connection-startup',message);dialog.showErrorBox('SoundCloud connection',message);}
+  if (account && win?.webContents?.session) {
+   win.webContents.session.webRequest.onBeforeSendHeaders({urls:['https://api.soundcloud.com/*']},(details,callback)=>{
+    const authorization=account.streamAuthorizationHeader(details.url);
+    if(authorization)details.requestHeaders.Authorization=authorization;
+    callback({requestHeaders:details.requestHeaders});
+   });
+  }
   handler('account:status',()=>account?account.status():{configured:false,connected:false});
   handler('account:activity-feed',()=>account?account.activityFeed():Promise.reject(Error('Connect your SoundCloud account first.')));
   handler('account:followings-tracks',()=>account?account.followedArtistsTracks():Promise.reject(Error('Connect your SoundCloud account first.')));
@@ -684,6 +711,10 @@ if(!app.requestSingleInstanceLock()) app.quit(); else {
   handler('account:comments',trackId=>{
    if(!account?.status().connected)throw Error('Connect your SoundCloud account before reviewing comments.');
    return account.comments(trackId);
+  });
+  handler('account:stream',trackId=>{
+   if(!account?.status().connected)throw Error('Connect your SoundCloud account before playing a full track.');
+   return account.streamInfo(trackId);
   });
   handler('audio:cancel-upload',()=>{uploadController?.abort();});
   handler('audio:upload-jobs',()=>uploadJournal?.list()||[]);

@@ -61,7 +61,8 @@ tbody tr{transition:background .12s}
 .track-play{border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
 .tag{font-weight:650;letter-spacing:.1px}
 .player{background:color-mix(in srgb,var(--bg) 96%,var(--panel));box-shadow:0 -8px 26px #00000012;border-top-color:var(--line)}
-.mini-cover{border-radius:9px;box-shadow:0 3px 12px #0002}
+.mini-cover{border-radius:9px;box-shadow:0 3px 12px #0002;font-family:'Segoe UI Symbol','Segoe UI',sans-serif;font-variant-emoji:text}
+.titlebar .appmark,.transport-buttons button,.volume>span{font-family:'Segoe UI Symbol','Segoe UI',sans-serif;font-variant-emoji:text}
 .transport .play-main{width:34px;height:34px;box-shadow:0 2px 8px #0003}
 .transport-buttons{gap:22px}
 .local-pill{padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-weight:650}

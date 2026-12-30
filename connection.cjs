@@ -46,6 +46,7 @@ const catalogFieldPolicy = Object.freeze({
   description: { source: 'soundcloud-api', conflict: 'remote-snapshot-wins' },
   permalink_url: { source: 'soundcloud-api', conflict: 'remote-snapshot-wins' },
   streamable: { source: 'soundcloud-api', conflict: 'remote-snapshot-wins' },
+  access: { source: 'soundcloud-api', conflict: 'remote-snapshot-wins' },
   apiExtras: { source: 'soundcloud-api', conflict: 'preserve-bounded-unknown-primitives' }
 });
 const normalizedTrackFields = new Set([
@@ -395,6 +396,7 @@ function snapshotTrack(track, extraBudget) {
     description: typeof track.description === 'string' ? track.description.slice(0, catalogDescriptionLimit) : '',
     permalink_url: safePermalink,
     streamable: track.streamable === true,
+    ...(typeof track.access === 'string' && ['playable', 'preview', 'blocked'].includes(track.access) ? { access: track.access } : {}),
     ...(extraFieldCount ? { apiExtras } : {})
   };
 }
@@ -689,6 +691,7 @@ function createConnection(dir) {
     vault = { version: 2, activeAccountId: first.id, accounts: [first] };
   }
   const refreshingByAccount = new Map();
+  const authorizedStreamPaths = new Set();
   const apiRequestsByAccount = new Map();
   const apiCooldownByAccount = new Map();
   const apiQuotaByAccount = new Map();
@@ -1328,6 +1331,47 @@ function createConnection(dir) {
     return { accountId: record.id, fetchedAt: new Date().toISOString(), source: 'SoundCloud Public API: GET /me/followings/tracks', items };
   }
 
+  async function streamInfo(trackId, authRetried = false, deadlineAt = Date.now() + 60000) {
+    const record = active();
+    if (!record?.accessToken) throw Error('Connect your SoundCloud account to play this track.');
+    enforceAccountCooldown(record);
+    await refreshIfNeeded(record, deadlineAt);
+    const profileResponse = await request('/me', record, { deadlineAt });
+    validateProfile(profileResponse);
+    verifyAndBindRemoteIdentity(record, profileResponse);
+    enterApiCircuit(record.id);
+    const track = record.snapshot?.tracks?.find(item => String(item.id) === String(trackId) || String(item.urn || '') === String(trackId) || String(item.legacy_id || '') === String(trackId));
+    if (!track || track.streamable !== true) throw Error('This track is not available for playback through the SoundCloud API.');
+    const canonicalTrackUrn = validTrackUrn(track.urn) || validTrackUrn(track.id) || (validLegacyTrackId(track.legacy_id || track.id) ? `soundcloud:tracks:${validLegacyTrackId(track.legacy_id || track.id)}` : '');
+    if (!canonicalTrackUrn) throw Error('This track is not available for playback through the SoundCloud API.');
+    const resourceId = validLegacyTrackId(track.legacy_id) || validLegacyTrackId(track.id) || canonicalTrackUrn;
+    let resource;
+    try { resource = await request(`/tracks/${encodeURIComponent(resourceId)}`, record, { deadlineAt }); }
+    catch (error) { if (![404, 405, 406, 410].includes(error?.statusCode)) throw error; }
+    if (resource?.access === 'preview') throw apiError('SoundCloud only authorizes a 30-second preview for this track.', { code: 'SC_PREVIEW_ONLY' });
+    if (resource?.access === 'blocked') throw apiError('SoundCloud does not authorize playback of this track in SoundHub.', { code: 'SC_PREVIEW_UNAVAILABLE' });
+    const streams = await request(`/tracks/${encodeURIComponent(canonicalTrackUrn)}/streams`, record, { deadlineAt });
+    const streamUrl = [streams?.hls_aac_160_url, streams?.hls_aac_96_url].find(value => typeof value === 'string' && value.length <= 2048);
+    if (!streamUrl) throw apiError('SoundCloud did not provide an AAC HLS stream for this track. The legacy 30-second MP3 preview is not used for full-track playback.', { code: 'SC_PREVIEW_UNAVAILABLE' });
+    let target;
+    try { target = new URL(streamUrl); } catch { throw apiError('SoundCloud returned an invalid AAC stream address.', { code: 'SC_PREVIEW_UNAVAILABLE' }); }
+    if (target.protocol !== 'https:' || target.username || target.password || target.port || !(target.hostname === 'playback.media-streaming.soundcloud.cloud' || target.hostname === 'api.soundcloud.com' || target.hostname.endsWith('.sndcdn.com'))) {
+      throw apiError(`SoundCloud returned an unsupported AAC stream address (${target.hostname}).`, { code: 'SC_PREVIEW_UNAVAILABLE' });
+    }
+    authorizedStreamPaths.clear();
+    if (target.origin === 'https://api.soundcloud.com') authorizedStreamPaths.add(target.pathname);
+    return { url: target.toString(), type: 'application/vnd.apple.mpegurl' };
+  }
+
+  function streamAuthorizationHeader(requestUrl) {
+    const record = active();
+    if (!record?.accessToken) return '';
+    let target;
+    try { target = new URL(requestUrl); } catch { return ''; }
+    if (target.origin !== 'https://api.soundcloud.com' || target.username || target.password || target.port || !authorizedStreamPaths.has(target.pathname)) return '';
+    return `OAuth ${record.accessToken}`;
+  }
+
   async function preview(trackId, range = '', authRetried = false, deadlineAt = Date.now() + 60000) {
     const record = active();
     if (!record?.accessToken) throw Error('Connect your SoundCloud account to preview this track.');
@@ -1341,13 +1385,61 @@ function createConnection(dir) {
     if (!track || track.streamable !== true) throw Error('This track is not available for preview through the SoundCloud API.');
     const canonicalTrackUrn = validTrackUrn(track.urn) || validTrackUrn(track.id) || (validLegacyTrackId(track.legacy_id || track.id) ? `soundcloud:tracks:${validLegacyTrackId(track.legacy_id || track.id)}` : '');
     if (!canonicalTrackUrn) throw Error('This track is not available for preview through the SoundCloud API.');
-    let target = new URL(`https://api.soundcloud.com/tracks/${encodeURIComponent(canonicalTrackUrn)}/stream`);
+    // The legacy `streamable` flag can be true when SoundCloud only permits a
+    // 30-second snippet. Ask for the current resource and honor its access tier
+    // before choosing a transcoding, so the player never presents a snippet as
+    // a full-track stream.
+    const legacyTrackId = validLegacyTrackId(track.legacy_id) || validLegacyTrackId(track.id);
+    let resource;
+    try { resource = await request(`/tracks/${encodeURIComponent(legacyTrackId || canonicalTrackUrn)}`, record, { deadlineAt }); }
+    catch (error) { if (![404, 405, 406, 410].includes(error?.statusCode)) throw error; }
+    if (resource?.access === 'preview') {
+      throw apiError('SoundCloud only authorizes a 30-second preview for this track. Open it on SoundCloud to check full playback access.', { code: 'SC_PREVIEW_ONLY' });
+    }
+    if (resource?.access === 'blocked') {
+      throw apiError('SoundCloud does not authorize playback of this track in SoundHub. Open it on SoundCloud to check access.', { code: 'SC_PREVIEW_UNAVAILABLE' });
+    }
+    let target;
+    // The track resource may include the current transcoding catalog. Prefer
+    // progressive, explicitly non-snipped media so the player gets the full
+    // track instead of SoundCloud's short preview rendition.
+    const transcodings = Array.isArray(resource?.media?.transcodings) ? resource.media.transcodings : [];
+    const fullTranscodings = transcodings.filter(item => isPlainObject(item) && item.snipped === false && typeof item.url === 'string' && item.url.length <= 2048 && isPlainObject(item.format));
+    fullTranscodings.sort((a, b) => (Number(b.quality === 'hq') - Number(a.quality === 'hq')) || (Number(b.format.protocol === 'progressive') - Number(a.format.protocol === 'progressive')));
+    for (const transcoding of fullTranscodings) {
+      try {
+        const candidate = new URL(transcoding.url);
+        if (candidate.protocol === 'https:' && !candidate.username && !candidate.password && !candidate.port && candidate.origin === 'https://api-v2.soundcloud.com') { target = candidate; break; }
+      } catch { /* Ignore malformed transcoding URLs. */ }
+    }
+    if (typeof resource?.stream_url === 'string' && resource.stream_url.length <= 2048) {
+      try {
+        const candidate = new URL(resource.stream_url);
+        if (!target && candidate.protocol === 'https:' && !candidate.username && !candidate.password && !candidate.port && candidate.origin === 'https://api.soundcloud.com') target = candidate;
+      } catch { /* Invalid SoundCloud stream URLs are ignored. */ }
+    }
+    if (!target) {
+      if (legacyTrackId) target = new URL(`https://api.soundcloud.com/tracks/${encodeURIComponent(legacyTrackId)}/stream`);
+    }
+    if (!target) {
+      try {
+        const streams = await request(`/tracks/${encodeURIComponent(canonicalTrackUrn)}/streams`, record, { deadlineAt });
+        const streamUrl = [streams?.http_mp3_128_url, streams?.http_mp3_96_url].find(value => typeof value === 'string' && value.length <= 2048);
+        if (streamUrl) {
+          const candidate = new URL(streamUrl);
+          if (candidate.protocol === 'https:' && !candidate.username && !candidate.password && !candidate.port && (candidate.origin === 'https://api.soundcloud.com' || candidate.hostname.endsWith('.sndcdn.com'))) target = candidate;
+        }
+      } catch (error) {
+        if (![404, 405, 406, 410].includes(error?.statusCode)) throw error;
+      }
+    }
+    if (!target) throw apiError('SoundCloud did not provide a playable track stream for this track.', { code: 'SC_PREVIEW_UNAVAILABLE' });
     const requestHeaders = {};
     if (typeof range === 'string' && /^bytes=\d*-\d*$/.test(range)) requestHeaders.Range = range;
     let response;
-    let authenticated = true;
+    let authenticated = target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com';
     for (let redirects = 0; redirects <= 3; redirects++) {
-      const headers = { Accept: 'audio/*', ...requestHeaders };
+      const headers = { Accept: target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com' ? 'application/json; charset=utf-8' : 'audio/*', ...requestHeaders };
       if (authenticated) headers.Authorization = 'OAuth ' + record.accessToken;
       let timeout;
       try {
@@ -1359,18 +1451,18 @@ function createConnection(dir) {
         if (target.origin === 'https://api.soundcloud.com') recordApiFailure(classified, record.id, persistAccountCooldowns);
         throw classified;
       } finally { timeout?.clear(); }
-      if (target.origin === 'https://api.soundcloud.com') captureApiQuota(record, response.headers, target, 'GET');
-      if (target.origin === 'https://api.soundcloud.com' && response.status >= 500) {
+      if (target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com') captureApiQuota(record, response.headers, target, 'GET');
+      if ((target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com') && response.status >= 500) {
         const failure = apiError('SoundCloud preview service is temporarily unavailable.', { code: 'SC_TEMPORARILY_UNAVAILABLE', statusCode: response.status, retryAfterMs: retryAfterMs(response) });
         recordApiFailure(failure, record.id, persistAccountCooldowns);
         await response.body?.cancel();
         throw failure;
       }
-      if (target.origin === 'https://api.soundcloud.com') {
+      if (target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com') {
         recordApiSuccess(record.id, persistAccountCooldowns);
         if (response.status === 429) applyAccountCooldown(record, retryAfterMs(response));
       }
-      if (target.origin === 'https://api.soundcloud.com' && response.status === 401) {
+      if ((target.origin === 'https://api.soundcloud.com' || target.origin === 'https://api-v2.soundcloud.com') && response.status === 401) {
         await response.body?.cancel();
         if (!authRetried && record.refreshToken) {
           await token(record, { grant_type: 'refresh_token', refresh_token: record.refreshToken }, deadlineAt);
@@ -1390,7 +1482,7 @@ function createConnection(dir) {
       authenticated = false;
     }
     const finalUrl = new URL(response.url);
-    if (finalUrl.protocol !== 'https:' || !(finalUrl.origin === 'https://api.soundcloud.com' || finalUrl.hostname.endsWith('.sndcdn.com'))) {
+    if (finalUrl.protocol !== 'https:' || !(finalUrl.origin === 'https://api.soundcloud.com' || finalUrl.origin === 'https://api-v2.soundcloud.com' || finalUrl.hostname.endsWith('.sndcdn.com'))) {
       await response.body?.cancel();
       throw Error('SoundCloud returned an unsupported preview address.');
     }
@@ -1578,7 +1670,9 @@ function createConnection(dir) {
       return status();
     },
     authorize,
-    preview
+    preview,
+    streamInfo,
+    streamAuthorizationHeader
   };
 }
 

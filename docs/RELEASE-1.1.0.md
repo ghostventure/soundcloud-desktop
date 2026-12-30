@@ -1,0 +1,31 @@
+# SoundHub for Windows 1.1.0 Build 1
+
+## Windows update behavior ported from macOS 1.1.0
+
+- Automatic GitHub release checks run at most once every 24 hours.
+- A startup prompt offers Accept / Decline before downloading; declining remembers that release tag.
+- Accept downloads the Windows installer. GitHub author, stable-release status, semantic version, asset size, and SHA-256 are verified before setup opens.
+- Windows keeps its platform-specific visible setup and consent flow after the update offer is accepted.
+- GitHub or network failures do not interrupt startup. Manual update checks remain available in Settings.
+
+## SoundCloud full-track playback
+
+- Replaced the legacy `/stream` playback path, which now serves preview snippets, with SoundCloud's authenticated `/tracks/{track_urn}/streams` AAC HLS URLs.
+- SoundCloud returns some AAC playlist URLs on `api.soundcloud.com`. The Windows player now accepts that official host and attaches the saved OAuth header only to the exact active playlist request from Electron's main process. The credential is not passed to the renderer.
+- Playback uses bundled hls.js for HLS in the Windows audio element. SoundCloud preview-only or blocked tracks remain unavailable for full playback.
+- Runtime check in the packaged Windows app reported a 2:51 track duration and advanced past 0:40, beyond the former 0:29 cutoff.
+
+## Build status
+
+This is a local Windows port of the macOS 1.1.0 Build 1 update behavior. The Windows source package is version 1.1.0, build 1. No Windows 1.1.0 GitHub release or public installer has been published.
+
+Create a full Windows installer with:
+
+```powershell
+npm run catalog:build
+npx electron-builder --win nsis --x64
+```
+
+The generated installer is `dist/SoundHub Installation Manager-Setup-1.1.0.exe`.
+
+For a web manager plus the separate app payload, use `npm run dist:web`. The generated web manager points to the v1.1.0 GitHub payload and must not be distributed until that payload is published.

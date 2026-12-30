@@ -16,3 +16,7 @@ This note gives the Windows SoundHub workspace a pointer to the latest macOS upd
 The Windows app already checks GitHub releases at startup, downloads and verifies its update manager, and asks before setup opens. Its manual update check remains available in Settings. No Windows code or release version was changed as part of the macOS 1.1.0 work.
 
 Use this note when comparing update prompts, release checks, verification steps, and user choice across the two apps. Keep platform-specific install behavior intact unless a separate Windows change is requested.
+
+## Windows 1.1.0 Build 1 port
+
+The Windows source now follows the same automatic-check cadence and per-release dismissal behavior. It checks at most once every 24 hours, shows Accept / Decline before downloading, and remembers a declined release tag. Accept starts the Windows-specific verified installer flow. The app checks the GitHub release author, draft/prerelease flags, semantic version, asset size, and SHA-256; setup remains visible and requires its own consent. The Windows package is version 1.1.0, build 1; this local port does not create or publish a GitHub release.

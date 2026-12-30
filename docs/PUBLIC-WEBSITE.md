@@ -30,7 +30,7 @@ The website download buttons point only to small manager files on Firebase; musi
 - Windows app payload and update manager assets: [GitHub v1.0.3](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.0.3)
 - macOS app DMG payload: [GitHub v1.0.3](https://github.com/ghostventure/SoundHub/releases/tag/v1.0.3)
 
-The Windows NSIS Web manager fetches the separate `.nsis.7z` app payload from its fixed GitHub release and validates the embedded SHA-512 before extraction. The installed app checks for newer managers, validates the GitHub release SHA-256 metadata, and asks before setup opens. The macOS manager fetches the latest stable DMG, validates its GitHub SHA-256 and asset size, offers **Install** or **Later**, and uses the macOS authorization dialog for installation. The Windows manager is unsigned and may show an unknown-publisher warning. The macOS manager and app are ad-hoc signed and not notarized by Apple.
+The Windows NSIS Web manager fetches the separate `.nsis.7z` app payload from its fixed GitHub release and validates the embedded SHA-512 before extraction. The local Windows 1.1.0 Build 1 app checks for a newer stable manager at most once every 24 hours, offers **Accept** or **Decline** before downloading, remembers a declined release, and validates GitHub release metadata and SHA-256 before setup opens. The macOS manager fetches the latest stable DMG, validates its GitHub SHA-256 and asset size, offers **Install** or **Later**, and uses the macOS authorization dialog for installation. The Windows manager is unsigned and may show an unknown-publisher warning. The macOS manager and app are ad-hoc signed and not notarized by Apple.
 
 ## Legal content status
 

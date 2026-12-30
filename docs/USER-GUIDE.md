@@ -1,6 +1,6 @@
 # SoundHub User Guide
 
-**Version 1.0.3 | Windows 10 and 11**
+**Version 1.1.0 Build 1 | Windows 10 and 11**
 
 SoundHub helps you organize music on this PC, prepare releases, and work with the SoundCloud account you connect. Your local music library and your online SoundCloud catalog are separate. Importing a file does not upload it; uploading is always a separate action.
 
@@ -80,7 +80,9 @@ After connecting and syncing, **Overview** can show:
 
 Use **Sync catalog** to request a fresh snapshot or **View full catalog** to open **SoundCloud**. The full catalog is paged and supports search, sorting, visibility filters, optional columns, grouping, saved filters, and multi-selection. You can customize Overview cards; these view preferences are saved on this PC.
 
-The catalog is a snapshot, not a live feed. Counts reflect the API data returned by the last successful sync. A preview is available only when the current synced track record says it is streamable. Preview playback uses SoundCloud's preview route and stops when you switch or disconnect the active account. Open **Artist Insights** for SoundCloud's detailed analytics.
+The catalog is a snapshot, not a live feed. Counts reflect the API data returned by the last successful sync. Choose **Play** on a streamable track to play the full AAC HLS stream through SoundCloud's authenticated streaming endpoint. SoundHub sends the saved OAuth token from its main process only for the active SoundCloud playlist request. Playback stops when you switch or disconnect the active account. SoundCloud may still restrict individual tracks; tracks marked preview-only or blocked cannot be played in full here. Open **Artist Insights** for SoundCloud's detailed analytics.
+
+SoundCloud's legacy `/stream` route now serves preview snippets. SoundHub uses the authenticated `/tracks/{track_urn}/streams` AAC HLS route for full-track playback, so a short preview is not used as a fallback when full playback is unavailable.
 
 ### Other SoundCloud views
 
@@ -161,9 +163,9 @@ In **System health & support**, select **Refresh system health** to check storag
 
 ## Check for updates
 
-SoundHub checks the fixed GitHub release repository automatically when the app starts. If a newer stable Windows release is available, the app downloads and verifies the small web manager in the background, then asks before opening setup. The web manager fetches the matching SoundHub app package from GitHub, verifies its embedded hash, and installs only after the visible consent page. You do not need to visit GitHub or choose a package. A manual update check remains available in Settings.
+SoundHub checks the fixed GitHub release repository automatically at startup, at most once every 24 hours. If a newer stable Windows release is available, the app offers **Accept** and **Decline**. Decline dismisses that release. Accept downloads the Windows installer and verifies its GitHub SHA-256 metadata before setup opens. Setup shows its install and consent flow; the update is not installed silently. Network or GitHub failures do not interrupt startup. A manual update check remains available in Settings.
 
-The 1.0.3 Windows release uses **SoundHub Installation Manager**. The Firebase download is a small bootstrapper; the app payload is fetched from the official GitHub release during setup. The manager opens visibly, verifies the payload, and requires the current consent record before it installs. Unsigned managers may show a Windows unknown-publisher warning when opened directly.
+The published 1.0.3 Windows release uses **SoundHub Installation Manager**. Its Firebase download is a small bootstrapper; the app payload is fetched from the official GitHub release during setup. The manager opens visibly, verifies the payload, and requires the current consent record before it installs. The local 1.1.0 Build 1 port keeps this Windows verification and setup flow. Unsigned managers may show a Windows unknown-publisher warning when opened directly.
 
 ## Keyboard and accessibility
 
@@ -186,7 +188,7 @@ Use the **Aa** display preferences control for higher contrast, compact spacing,
 | The track list or totals look old | Select **Sync catalog** and check the last-sync time. Totals reflect the last returned snapshot. |
 | SoundHub says the authorization request is already open | Find the existing SoundCloud page in your browser and finish it. If it is gone, wait up to five minutes for the request to expire before reconnecting. |
 | Authorization returns without connecting | Check that the Client ID and secret belong to the same registered app and that its redirect URI is exactly `http://127.0.0.1:49832/callback`. |
-| SoundCloud preview is unavailable | Sync the catalog. SoundCloud must mark the track streamable for this account and track. Otherwise use **Open track** on SoundCloud. |
+| SoundCloud full track is unavailable | Sync the catalog and confirm the active account. SoundCloud must provide an AAC HLS stream for that track; preview-only or blocked access cannot play in full in SoundHub. Otherwise use **Open track** on SoundCloud. |
 | A local audio file will not play | Check that the original file still exists and that its codec is supported. Use **Reveal in Explorer** to locate it. |
 | An upload result is uncertain | Do not immediately retry. Review the attempt in Upload desk and check the SoundCloud catalog first. |
 | Update download or launch is blocked | The release must match its GitHub checksum. Any signature present must be valid and identify Black Lion Studios. If verification fails, do not run a copied installer; try again from Settings later. |
@@ -200,5 +202,6 @@ SoundHub is created and published by Black Lion Studios, which supports SoundClo
 - [Security and local data protection](SECURITY-1.0.0.md)
 - [First-run consent details](FIRST-RUN-CONSENT.md)
 - [Windows installer and runtime requirements](WINDOWS-INSTALLER.md)
+- [Version 1.1.0 Build 1 local port notes](RELEASE-1.1.0.md)
 - [Version 1.0.3 release notes](RELEASE-1.0.3.md)
 - [Project README](../README.md)
