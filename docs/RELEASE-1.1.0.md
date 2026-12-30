@@ -1,5 +1,11 @@
 # SoundHub for Windows 1.1.0 Build 1
 
+## Starting baseline
+
+This is the starting source baseline for the next phase of SoundHub development. Use Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) to identify the baseline. The package metadata remains version **1.1.0**, build **1**. This tag identifies the source snapshot; it is not a published Windows installer or GitHub release.
+
+The installed baseline was launched from `C:\Program Files\SC-DS\SoundHub\SoundHub.exe`; the navigation, settings, and playback controls rendered with the intended symbols.
+
 ## Windows update behavior ported from macOS 1.1.0
 
 - Automatic GitHub release checks run at most once every 24 hours.
@@ -17,7 +23,7 @@
 
 ## Build status
 
-This is a local Windows port of the macOS 1.1.0 Build 1 update behavior. The Windows source package is version 1.1.0, build 1. No Windows 1.1.0 GitHub release or public installer has been published.
+This is a local Windows port of the macOS 1.1.0 Build 1 update behavior and the Windows starting baseline for follow-up work. The Windows source package is version 1.1.0, build 1. No Windows 1.1.0 GitHub release or public installer has been published.
 
 Create a full Windows installer with:
 

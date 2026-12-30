@@ -20,3 +20,7 @@ Use this note when comparing update prompts, release checks, verification steps,
 ## Windows 1.1.0 Build 1 port
 
 The Windows source now follows the same automatic-check cadence and per-release dismissal behavior. It checks at most once every 24 hours, shows Accept / Decline before downloading, and remembers a declined release tag. Accept starts the Windows-specific verified installer flow. The app checks the GitHub release author, draft/prerelease flags, semantic version, asset size, and SHA-256; setup remains visible and requires its own consent. The Windows package is version 1.1.0, build 1; this local port does not create or publish a GitHub release.
+
+## Windows starting baseline
+
+The Windows 1.1.0 Build 1 source is the starting baseline for subsequent development. Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) identifies that source snapshot. Its player uses the authenticated AAC HLS path and its navigation and player glyphs have been checked in the installed app. The tag is a source reference, not a published Windows release; the latest published Windows release remains 1.0.3.
