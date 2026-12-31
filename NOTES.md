@@ -1,6 +1,6 @@
 # SoundHub 1.1.0 Build 1 starting baseline
 
-This is the Windows source baseline from which follow-up SoundHub work starts. It is identified by Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1). Keep package version **1.1.0** and build **1** as recorded in `package.json` unless a later release task explicitly changes them. The stable [GitHub v1.1.0 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the full updater installer, a separately named web bootstrapper, and the matching payload. Firebase was not changed.
+This is the Windows source baseline from which follow-up SoundHub work starts. It is identified by Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1). Keep package version **1.1.0** and build **1** as recorded in `package.json` unless a later release task explicitly changes them. The stable [GitHub v1.1.0 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the full updater installer, a separately named web bootstrapper, and the matching payload. Firebase deployment is a separate release step from publishing these GitHub assets.
 
 ## Playback investigation
 
