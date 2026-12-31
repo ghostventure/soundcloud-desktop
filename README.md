@@ -26,7 +26,7 @@ The workspace navigation groups related areas so the main artist tasks are easie
 
 ## Run and build
 
-The app is an Electron desktop application targeting 64-bit Windows 10 and 11. The small Firebase-hosted manager downloads the app payload from its configured official GitHub release URL and runs the visible consent and install flow. Users do not need to select or download the GitHub package themselves. See [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md) for package contents and build commands.
+The app is an Electron desktop application targeting 64-bit Windows 10 and 11. The small Firebase-hosted manager downloads the app payload from its configured official GitHub release URL and runs the visible consent and install flow. Users do not need to select or download the GitHub package themselves. See the [installation flow](docs/INSTALLATION-FLOW.md) for how the website manager retrieves and installs the app, and [Windows installer and runtime requirements](docs/WINDOWS-INSTALLER.md) for package contents and build commands.
 
 ## Included
 

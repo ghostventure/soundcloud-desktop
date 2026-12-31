@@ -2,6 +2,8 @@
 
 ## What it installs
 
+See the cross-platform [installation flow](INSTALLATION-FLOW.md) for the complete website-manager-to-app setup path and the distinction between website installs and in-app updates.
+
 `SoundHub Installation Manager` is the setup program for **SoundHub**. Black Lion Studios created and publishes SoundHub and supports SoundCloud. SoundHub is currently an independent product and is not affiliated with or endorsed by SoundCloud; this relationship status may change. It installs the desktop app automatically; the component catalog is informational, and there is no feature-by-feature selection or extra install step.
 
 The Windows download on the Firebase website is a small NSIS Web manager. It does not contain the SoundHub app. The user runs the manager, reviews and accepts its setup consent page, and setup automatically downloads the matching `nsis.7z` app package from the official GitHub release. The manager is configured for the matching app package URL; setup downloads and extracts that package over HTTPS. Internet access is required for the initial install; users do not need to visit GitHub or select a package.
