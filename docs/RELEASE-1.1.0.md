@@ -25,6 +25,8 @@ The installed baseline was launched from `C:\Program Files\SC-DS\SoundHub\SoundH
 
 This is the Windows port of the macOS 1.1.0 Build 1 update behavior and the Windows starting baseline for follow-up work. The Windows source package is version 1.1.0, build 1. GitHub release v1.1.0 is stable and includes the full `SoundHub.Installation.Manager-Setup-1.1.0.exe` used by the in-app updater, the separately named small web manager, the `soundhub-1.1.0-x64.nsis.7z` payload, and a SHA-256 manifest. Both installer assets are unsigned; the full installer is the only asset whose name matches the in-app updater's selection rule. The Firebase site now serves its versioned 1.1.0 web manager.
 
+The repeatable build, staging, GitHub publication, updater-contract checks, and live checksum verification are documented in the [Windows release process](WINDOWS-RELEASE-PROCESS.md).
+
 Create a full Windows installer with:
 
 ```powershell
