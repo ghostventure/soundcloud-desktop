@@ -1,6 +1,6 @@
 # SoundHub 1.1.0 Build 1 starting baseline
 
-This is the Windows source baseline from which follow-up SoundHub work starts. It is identified by Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1). Keep package version **1.1.0** and build **1** as recorded in `package.json` unless a later release task explicitly changes them. The tag marks source; it does not claim a public Windows release.
+This is the Windows source baseline from which follow-up SoundHub work starts. It is identified by Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1). Keep package version **1.1.0** and build **1** as recorded in `package.json` unless a later release task explicitly changes them. The stable [GitHub v1.1.0 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the full updater installer, a separately named web bootstrapper, and the matching payload. Firebase was not changed.
 
 ## Playback investigation
 
@@ -16,4 +16,4 @@ The Windows-specific Segoe MDL2 navigation glyphs and standard playback symbols 
 
 ## Release metadata and publication
 
-The starting source remains at 1.1.0 Build 1. The Windows 1.1.0 release has not been published as a GitHub release; these notes describe the baseline source and runtime verification.
+The starting source remains at 1.1.0 Build 1. The public GitHub release contains `SoundHub.Installation.Manager-Setup-1.1.0.exe`, `SoundHub.Web.Installation.Manager-Setup-1.1.0.exe`, `soundhub-1.1.0-x64.nsis.7z`, and `SHA256SUMS-1.1.0.txt`. The in-app update flow selects the full installer; the small bootstrapper has a different asset name so it cannot be selected in its place.

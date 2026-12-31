@@ -13,10 +13,12 @@ This note gives the Windows SoundHub workspace a pointer to the current macOS re
 
 ## Windows context
 
-The latest published Windows app release remains **1.0.3**. That installed release checks GitHub at startup and has a manual update check in Settings. The Windows source has since advanced to 1.1.0 (Build 1), but that source tag does not publish a Windows installer or release.
+The current stable Windows GitHub release is **1.1.0 (Build 1)**. The public website still serves its Windows 1.0.3 Firebase manager; this GitHub release did not change Firebase. SoundHub 1.1.0 checks for newer stable GitHub releases at startup and has a manual update check in Settings.
+
+## Windows updater behavior
+
+The Windows source follows the same automatic-check cadence and per-release dismissal behavior as macOS. It checks at most once every 24 hours, shows Accept / Decline before downloading, and remembers a declined release tag. Accept starts the Windows-specific verified installer flow. The app checks the GitHub release author, draft/prerelease flags, semantic version, asset size, and SHA-256; setup remains visible and requires its own consent.
 
 ## Windows 1.1.0 Build 1 starting baseline
 
-The Windows source now follows the same automatic-check cadence and per-release dismissal behavior. It checks at most once every 24 hours, shows Accept / Decline before downloading, and remembers a declined release tag. Accept starts the Windows-specific verified installer flow. The app checks the GitHub release author, draft/prerelease flags, semantic version, asset size, and SHA-256; setup remains visible and requires its own consent.
-
-Git tags [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) and `v1.1.0` identify Windows source snapshots. They are not Windows GitHub Releases, and `/releases/latest` for `soundcloud-desktop` remains v1.0.3. Keep platform-specific installation and release flows distinct.
+Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) identifies the source baseline. Stable [GitHub release v1.1.0](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the full updater installer, separately named bootstrapper, and app payload. The player uses authenticated AAC HLS, and the navigation and player glyphs were checked in the installed app. Keep the platform-specific installation and release flows distinct.
