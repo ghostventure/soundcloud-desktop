@@ -2,7 +2,7 @@
 
 ## Starting baseline
 
-This is the starting source baseline for the next phase of SoundHub development. Use Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) to identify the baseline. The package metadata remains version **1.1.0**, build **1**. The stable [GitHub v1.1.0 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the Windows installers and matching app payload. Firebase was not changed; its website download remains at Windows manager 1.0.3.
+This is the starting source baseline for the next phase of SoundHub development. Use Git tag [`baseline/soundhub-1.1.0-build-1`](https://github.com/ghostventure/soundcloud-desktop/tree/baseline/soundhub-1.1.0-build-1) to identify the baseline. The package metadata remains version **1.1.0**, build **1**. The stable [GitHub v1.1.0 release](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0) publishes the Windows installers and matching app payload. Firebase also serves the versioned 1.1.0 web manager for direct website downloads.
 
 The installed baseline was launched from `C:\Program Files\SC-DS\SoundHub\SoundHub.exe`; the navigation, settings, and playback controls rendered with the intended symbols.
 
@@ -23,7 +23,7 @@ The installed baseline was launched from `C:\Program Files\SC-DS\SoundHub\SoundH
 
 ## Build status
 
-This is the Windows port of the macOS 1.1.0 Build 1 update behavior and the Windows starting baseline for follow-up work. The Windows source package is version 1.1.0, build 1. GitHub release v1.1.0 is stable and includes the full `SoundHub.Installation.Manager-Setup-1.1.0.exe` used by the in-app updater, the separately named small bootstrapper, the `soundhub-1.1.0-x64.nsis.7z` payload, and a SHA-256 manifest. Both installer assets are unsigned; the full installer is the only asset whose name matches the in-app updater's selection rule.
+This is the Windows port of the macOS 1.1.0 Build 1 update behavior and the Windows starting baseline for follow-up work. The Windows source package is version 1.1.0, build 1. GitHub release v1.1.0 is stable and includes the full `SoundHub.Installation.Manager-Setup-1.1.0.exe` used by the in-app updater, the separately named small web manager, the `soundhub-1.1.0-x64.nsis.7z` payload, and a SHA-256 manifest. Both installer assets are unsigned; the full installer is the only asset whose name matches the in-app updater's selection rule. The Firebase site now serves its versioned 1.1.0 web manager.
 
 Create a full Windows installer with:
 
@@ -34,4 +34,4 @@ npx electron-builder --win nsis --x64
 
 The generated installer is `dist/SoundHub Installation Manager-Setup-1.1.0.exe`.
 
-For a web manager plus the separate app payload, use `npm run dist:web`. The generated web manager points to the v1.1.0 GitHub payload and must not be distributed until that payload is published.
+For the Firebase web manager and separate app payload, use `npm run dist:web`. For in-app updates, build the full installer with `npm run dist:installer` and attach it to the stable GitHub release using the name `SoundHub Installation Manager-Setup-1.1.0.exe`. See the [Windows release process](WINDOWS-RELEASE-PROCESS.md) for the full order and verification steps.

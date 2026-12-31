@@ -25,12 +25,12 @@ SoundHub is independent software from Black Lion Studios. It is not affiliated w
 
 The website download buttons point only to small manager files on Firebase; musicians do not need to visit GitHub or choose an app package.
 
-- Windows manager: <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.0.3.exe>
+- Windows manager: <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-Windows-1.1.0.exe>
 - macOS manager: <https://soundhub-by-black-lion-studios.web.app/downloads/SoundHub-Installation-Manager-macOS-1.0.3.zip>
-- Windows 1.1.0 full update installer, bootstrapper, and app payload: [GitHub v1.1.0](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0). The website's Firebase download button still serves the 1.0.3 manager; this GitHub release did not change Firebase.
+- Windows 1.1.0 full update installer, bootstrapper, and app payload: [GitHub v1.1.0](https://github.com/ghostventure/soundcloud-desktop/releases/tag/v1.1.0). Firebase now serves the versioned 1.1.0 web manager.
 - macOS app DMG payload: [GitHub v1.1.0 (Build 1)](https://github.com/ghostventure/SoundHub/releases/tag/v1.1.0)
 
-The website's Windows 1.0.3 NSIS Web manager fetches the separate `.nsis.7z` app payload from its fixed GitHub release and validates the embedded SHA-512 before extraction. The stable Windows 1.1.0 Build 1 app checks for a newer stable GitHub release at most once every 24 hours, offers **Accept** or **Decline** before downloading, remembers a declined release, and validates release metadata and SHA-256 before setup opens. The full v1.1.0 installer is the only asset selected by that in-app updater; the small bootstrapper uses a different asset name. The macOS manager fetches the latest stable DMG, validates its GitHub SHA-256 and asset size, offers **Install** or **Later**, and uses the macOS authorization dialog for installation. The Windows installers are unsigned and may show an unknown-publisher warning. The macOS manager and app are ad-hoc signed and not notarized by Apple.
+The website's Windows 1.1.0 NSIS Web manager fetches the separate `.nsis.7z` app payload from its configured GitHub release URL over HTTPS. The stable Windows 1.1.0 Build 1 app checks for a newer stable GitHub release at most once every 24 hours, offers **Accept** or **Decline** before downloading, remembers a declined release, and validates release metadata and SHA-256 before setup opens. The full v1.1.0 installer is the only asset selected by that in-app updater; the small bootstrapper uses a different asset name. The macOS manager fetches the latest stable DMG, validates its GitHub SHA-256 and asset size, offers **Install** or **Later**, and uses the macOS authorization dialog for installation. The Windows installers are unsigned and may show an unknown-publisher warning. The macOS manager and app are ad-hoc signed and not notarized by Apple.
 
 ## Legal content status
 
