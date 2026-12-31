@@ -13,7 +13,7 @@ This note gives the Windows SoundHub workspace a pointer to the current macOS re
 
 ## Windows context
 
-The current stable Windows GitHub release is **1.1.0 (Build 1)**. The public website still serves its Windows 1.0.3 Firebase manager; this GitHub release did not change Firebase. SoundHub 1.1.0 checks for newer stable GitHub releases at startup and has a manual update check in Settings.
+The current stable Windows GitHub release is **1.1.0 (Build 1)**. The public website serves its versioned Windows 1.1.0 Firebase manager. GitHub also hosts the full installer selected by the in-app updater, the separate web bootstrapper, and the app payload. SoundHub 1.1.0 checks for newer stable GitHub releases at startup and has a manual update check in Settings.
 
 ## Windows updater behavior
 
